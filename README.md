@@ -1,5 +1,17 @@
 # 基于互联网招聘数据的岗位需求分析与薪资预测系统
 
+<p align="center">
+  <img src="docs/screenshots/01-login.png" alt="登录页" width="100%">
+</p>
+
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Flask" src="https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white">
+  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-1.x-F7931E?logo=scikit-learn&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/use-course--project-6f42c1">
+</p>
+
 软件工程课程设计 · 完整可运行实现
 
 - 后端：Python 3.10+ / Flask 3
@@ -7,6 +19,24 @@
 - 数据处理：pandas
 - 机器学习：scikit-learn（随机森林 / 梯度提升 / 岭回归）
 - 前端：Jinja2 模板 + 原生 CSS/JS，无构建步骤
+
+---
+
+## 界面预览
+
+| 系统概览 | 岗位信息查询 |
+| :---: | :---: |
+| ![系统概览](docs/screenshots/02-dashboard.png) | ![岗位信息查询](docs/screenshots/03-data-list.png) |
+| **数据清洗校验** | **分析结果详情** |
+| ![数据清洗校验](docs/screenshots/04-data-clean.png) | ![分析结果详情](docs/screenshots/05-analysis-result.png) |
+| **预测模型设置** | **薪资水平预测** |
+| ![预测模型设置](docs/screenshots/06-predict-models.png) | ![薪资水平预测](docs/screenshots/07-predict-run.png) |
+| **招聘趋势统计分析** | **角色权限分配** |
+| ![招聘趋势统计分析](docs/screenshots/08-report-trend.png) | ![角色权限分配](docs/screenshots/09-user-roles.png) |
+| **系统操作日志** | **岗位数据导入** |
+| ![系统操作日志](docs/screenshots/10-logs.png) | ![岗位数据导入](docs/screenshots/11-data-import.png) |
+
+> 以上截图取自内置数据集（原始 21,320 行，去重后 14,736 条标准岗位）的实际运行界面。
 
 ---
 
