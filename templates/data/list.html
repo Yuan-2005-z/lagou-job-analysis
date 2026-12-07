@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}岗位信息查询 · {{ app_name }}{% endblock %}
+{% block crumb %}岗位信息查询{% endblock %}
+{% block crumb_sub %}共 {{ total }} 条标准岗位数据{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd"><h3>查询条件</h3></div>
+  <div class="card-bd">
+    <form method="get" class="form-row">
+      <div class="field">
+        <label>关键词</label>
+        <input type="search" name="keyword" value="{{ f.keyword }}" placeholder="岗位名称 / 描述" style="width:190px">
+      </div>
+      <div class="field">
+        <label>城市</label>
+        <select name="city" style="width:120px">
+          <option value="">全部</option>
+          {% for c in opts.city %}<option value="{{ c }}" {{ 'selected' if c in f.city }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>岗位大类</label>
+        <select name="big_category" style="width:140px">
+          <option value="">全部</option>
+          {% for c in opts.big_category %}<option value="{{ c }}" {{ 'selected' if c in f.big_category }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>学历</label>
+        <select name="edu_level" style="width:110px">
+          <option value="">全部</option>
+          {% for c in opts.edu_level %}<option value="{{ c }}" {{ 'selected' if c in f.edu_level }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>经验</label>
+        <select name="work_year" style="width:120px">
+          <option value="">全部</option>
+          {% for c in opts.work_year %}<option value="{{ c }}" {{ 'selected' if c in f.work_year }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>月薪下限(k)</label>
+        <input type="number" name="salary_min" value="{{ f.salary_min }}" step="1" min="0" style="width:100px">
+      </div>
+      <div class="field">
+        <label>月薪上限(k)</label>
+        <input type="number" name="salary_max" value="{{ f.salary_max }}" step="1" min="0" style="width:100px">
+      </div>
+      <div class="field">
+        <label>数据状态</label>
+        <select name="status" style="width:110px">
+          <option value="">全部</option>
+          {% for s in ['正常','待修正','已修正','异常'] %}
+          <option value="{{ s }}" {{ 'selected' if s == f.status }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn" type="submit">查询</button>
+      <a class="btn ghost" href="{{ url_for('data.job_list') }}">重置</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd">
+    <h3>查询结果</h3>
+    <span class="sub">按入库顺序倒序，最多显示 {{ per }} 条/页</span>
+  </div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr>
+          <th>岗位名称</th><th>公司</th><th>城市</th><th class="num">薪资</th>
+          <th class="num">均薪(k)</th><th>经验</th><th>学历</th><th>大类</th><th>状态</th><th style="width:70px">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.position_name }}</td>
+          <td class="muted" title="{{ r.company_name }}">{{ r.company_name[:18] }}{{ '…' if r.company_name|length > 18 }}</td>
+          <td>{{ r.city }}{% if r.district %}<span class="muted">·{{ r.district }}</span>{% endif %}</td>
+          <td class="num">{{ r.salary_text }}</td>
+          <td class="num"><b>{{ r.salary_avg if r.salary_avg is not none else '-' }}</b></td>
+          <td>{{ r.work_year }}</td>
+          <td>{{ r.edu_level }}</td>
+          <td>{{ r.big_category or '-' }}</td>
+          <td>
+            {% if r.data_status == '正常' %}<span class="badge ok">正常</span>
+            {% elif r.data_status == '已修正' %}<span class="badge info">已修正</span>
+            {% elif r.data_status == '待修正' %}<span class="badge warn">待修正</span>
+            {% else %}<span class="badge err">{{ r.data_status }}</span>{% endif %}
+          </td>
+          <td><a href="{{ url_for('data.job_detail', job_id=r.job_id) }}">详情</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="empty">没有符合条件的岗位数据</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "common/pager.html" %}
+</div>
+{% endblock %}

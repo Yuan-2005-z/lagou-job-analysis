@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}岗位特征筛选 · {{ app_name }}{% endblock %}
+{% block crumb %}岗位特征筛选{% endblock %}
+{% block crumb_sub %}按岗位特征组合筛选，可直接对结果做聚合{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd"><h3>筛选条件</h3></div>
+  <div class="card-bd">
+    <form method="get" action="{{ url_for('analysis.filter_page') }}">
+      <div class="form-row" style="margin-bottom:14px">
+        <div class="field">
+          <label>关键词</label>
+          <input type="search" name="keyword" value="{{ f.keyword }}" placeholder="岗位名称 / 描述" style="width:220px">
+        </div>
+        <div class="field">
+          <label>城市</label>
+          <select name="city" style="width:150px">
+            <option value="">全部城市</option>
+            {% for c in opts.city %}<option value="{{ c }}" {{ 'selected' if c in f.city }}>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>岗位大类</label>
+          <select name="big_category" style="width:150px">
+            <option value="">全部大类</option>
+            {% for c in opts.big_category %}<option value="{{ c }}" {{ 'selected' if c in f.big_category }}>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <button class="btn" type="submit">筛选</button>
+        <a class="btn ghost" href="{{ url_for('analysis.filter_page') }}">重置</a>
+      </div>
+
+      <details class="adv" {{ 'open' if f.edu_level or f.work_year or f.salary_min or f.salary_max }}>
+        <summary>更多条件（学历 / 经验 / 薪资区间）</summary>
+        <div class="adv-body">
+          <div class="form-row">
+            <div class="field">
+              <label>学历</label>
+              <select name="edu_level" style="width:130px">
+                <option value="">全部学历</option>
+                {% for c in opts.edu_level %}<option value="{{ c }}" {{ 'selected' if c in f.edu_level }}>{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label>经验</label>
+              <select name="work_year" style="width:140px">
+                <option value="">全部经验</option>
+                {% for c in opts.work_year %}<option value="{{ c }}" {{ 'selected' if c in f.work_year }}>{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label>月薪区间(k)</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="number" name="salary_min" value="{{ f.salary_min }}" min="0" style="width:82px" placeholder="下限">
+                <span class="muted">~</span>
+                <input type="number" name="salary_max" value="{{ f.salary_max }}" min="0" style="width:82px" placeholder="上限">
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <div style="border-top:1px dashed #e5e8ef;padding-top:14px;margin-top:4px">
+      <div class="muted" style="font-size:12px;margin-bottom:10px">
+        对上面筛选出的岗位按维度做聚合，结果可在「分析结果记录」中存档
+      </div>
+      <form method="post" action="{{ url_for('analysis.run_adhoc') }}" class="form-row">
+        {% for k, vs in f.items() %}
+          {% if k not in ('keyword','salary_min','salary_max') %}
+            {% for v in vs %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+          {% endif %}
+        {% endfor %}
+        <input type="hidden" name="keyword" value="{{ f.keyword }}">
+        <input type="hidden" name="salary_min" value="{{ f.salary_min }}">
+        <input type="hidden" name="salary_max" value="{{ f.salary_max }}">
+        <div class="field">
+          <label>按维度聚合</label>
+          <select name="dim_field" style="width:150px">
+            {% for k, v in dims.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>统计指标</label>
+          <select name="metric" style="width:140px">
+            {% for k, v in metrics.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>前 N 项</label>
+          <input type="number" name="top_n" value="10" min="3" max="50" style="width:80px">
+        </div>
+        <button class="btn ghost" type="submit">在当前条件下聚合分析</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd">
+    <h3>筛选结果</h3>
+    <span class="sub">共 {{ total }} 条</span>
+  </div>
+
+  {# 当前生效的条件，避免用户忘了自己选了什么 #}
+  {% set has_filter = f.keyword or f.city or f.big_category or f.edu_level or f.work_year
+                      or f.salary_min or f.salary_max %}
+  {% if has_filter %}
+  <div style="padding:0 20px 12px">
+    <div class="cond-chips">
+      {% if f.keyword %}<span class="chip">关键词：{{ f.keyword }}</span>{% endif %}
+      {% for c in f.city %}{% if c %}<span class="chip">城市：{{ c }}</span>{% endif %}{% endfor %}
+      {% for c in f.big_category %}{% if c %}<span class="chip">大类：{{ c }}</span>{% endif %}{% endfor %}
+      {% for c in f.edu_level %}{% if c %}<span class="chip">学历：{{ c }}</span>{% endif %}{% endfor %}
+      {% for c in f.work_year %}{% if c %}<span class="chip">经验：{{ c }}</span>{% endif %}{% endfor %}
+      {% if f.salary_min or f.salary_max %}
+        <span class="chip">均薪：{{ f.salary_min or '不限' }} ~ {{ f.salary_max or '不限' }}k</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr><th>岗位名称</th><th>公司</th><th style="width:90px">城市</th>
+            <th style="width:100px" class="num">薪资</th><th style="width:80px" class="num">均薪(k)</th>
+            <th style="width:90px">经验</th><th style="width:70px">学历</th><th style="width:90px">大类</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('data.job_detail', job_id=r.job_id) }}">{{ r.position_name }}</a></td>
+          <td class="muted">{{ r.company_name[:16] }}{{ '…' if r.company_name|length > 16 }}</td>
+          <td>{{ r.city }}</td>
+          <td class="num">{{ r.salary_text }}</td>
+          <td class="num">{{ r.salary_avg or '-' }}</td>
+          <td>{{ r.work_year }}</td>
+          <td>{{ r.edu_level }}</td>
+          <td class="muted">{{ r.big_category or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="empty">
+            当前条件下没有匹配的岗位
+            <div class="muted" style="font-size:12px;margin-top:6px">
+              试试换一个城市、清空薪资区间，或把关键词改短一些
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "common/pager.html" %}
+</div>
+
+<style>
+  .cond-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cond-chips .chip {
+    font-size: 12px;
+    color: #1d4ed8;
+    background: #eef4ff;
+    border: 1px solid #d7e4fb;
+    border-radius: 6px;
+    padding: 4px 10px;
+    line-height: 1.4;
+  }
+</style>
+{% endblock %}

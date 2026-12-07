@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}数据清洗校验 · {{ app_name }}{% endblock %}
+{% block crumb %}数据清洗校验{% endblock %}
+{% block crumb_sub %}清洗规则配置与质量检查{% endblock %}
+
+{% block content %}
+<div class="stats">
+  {% for q in quality %}
+  <div class="stat">
+    <div class="k">{{ q.data_status }}</div>
+    <div class="v">{{ q.c }} <small>条</small></div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if stats %}
+<div class="card">
+  <div class="card-hd"><h3>本次清洗执行结果</h3></div>
+  <div class="card-bd">
+    <p style="margin:0 0 10px">
+      解析记录 <b>{{ stats.inserted }}</b> 条，重复跳过 <b>{{ stats.duplicated }}</b> 条，
+      薪资无法解析 <b>{{ stats.invalid }}</b> 条，存在质量问题 <b>{{ stats.cleaned }}</b> 条，
+      当前标准表共 <b>{{ stats.total_in_db }}</b> 条。
+    </p>
+    <p class="hint" style="margin:0">异常判定区间（IQR 1.5 倍）：{{ stats.fence[0] }}k ~ {{ stats.fence[1] }}k</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-hd">
+    <h3>清洗规则</h3>
+    <span class="sub">关闭的规则在下次执行时跳过</span>
+  </div>
+  <div class="card-bd">
+    <form method="post">
+      <table class="tb">
+        <thead>
+          <tr><th style="width:70px">编号</th><th style="width:150px">规则名称</th>
+              <th style="width:100px">规则类型</th><th style="width:130px">目标字段</th>
+              <th>规则说明</th><th style="width:80px">启用</th></tr>
+        </thead>
+        <tbody>
+          {% for r in rules %}
+          <tr>
+            <td class="num">{{ r.rule_code }}</td>
+            <td><b>{{ r.rule_name }}</b></td>
+            <td><span class="badge gray">{{ r.rule_type }}</span></td>
+            <td class="muted">{{ r.target_field }}</td>
+            <td class="muted">{{ r.description }}</td>
+            <td>
+              <input type="checkbox" name="rule_{{ r.rule_id }}" {{ 'checked' if r.enabled }}>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="margin-top:16px">
+        <button class="btn" type="submit">保存规则并执行清洗</button>
+        <span class="hint" style="margin-left:12px">重新扫描全部原始数据，约 10~20 秒</span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><h3>质量问题分布 <span class="sub">按标记类型统计</span></h3></div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead><tr><th>质量问题标记</th><th class="num">涉及记录数</th><th>处理方式</th></tr></thead>
+      <tbody>
+        {% for f in flag_stat %}
+        <tr>
+          <td>{{ f.quality_flag }}</td>
+          <td class="num">{{ f.c }}</td>
+          <td class="muted">
+            {% if '薪资' in f.quality_flag %}到「异常数据修正」改薪资区间
+            {% elif '行业' in f.quality_flag %}非关键字段，不影响建模
+            {% else %}非关键字段，可不处理{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="empty">当前没有质量问题记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

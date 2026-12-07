@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}预测结果审核 · {{ app_name }}{% endblock %}
+{% block crumb %}预测结果审核{% endblock %}
+{% block crumb_sub %}共 {{ total }} 条预测记录{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd">
+    <h3>预测记录</h3>
+    <div class="tag-list">
+      <a class="btn {{ 'ghost' if status != '待审核' }} sm" href="{{ url_for('predict.records', status='待审核') }}">待审核</a>
+      <a class="btn {{ 'ghost' if status != '已通过' }} sm" href="{{ url_for('predict.records', status='已通过') }}">已通过</a>
+      <a class="btn {{ 'ghost' if status != '已驳回' }} sm" href="{{ url_for('predict.records', status='已驳回') }}">已驳回</a>
+      <a class="btn {{ 'ghost' if status }} sm" href="{{ url_for('predict.records') }}">全部</a>
+    </div>
+  </div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr><th style="width:50px">ID</th><th>输入条件</th><th style="width:130px">模型</th>
+            <th class="num" style="width:80px">预测(k)</th><th style="width:140px">合理区间</th>
+            <th style="width:80px">状态</th><th style="width:80px">提交人</th>
+            <th style="width:140px">时间</th><th style="width:150px">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="num muted">{{ r.pred_id }}</td>
+          <td style="font-size:12.5px">{{ r.input_text }}</td>
+          <td class="muted" style="font-size:12px">{{ r.model_name or '-' }}</td>
+          <td class="num"><b>{{ r.pred_salary }}</b></td>
+          <td class="muted">{{ r.pred_range }}</td>
+          <td>
+            {% if r.audit_status == '待审核' %}<span class="badge warn">待审核</span>
+            {% elif r.audit_status == '已通过' %}<span class="badge ok">已通过</span>
+            {% else %}<span class="badge err">已驳回</span>{% endif %}
+          </td>
+          <td class="muted">{{ r.username or '-' }}</td>
+          <td class="muted num" style="font-size:12px">{{ r.created_at }}</td>
+          <td>
+            {% if (has_perm('predict:audit') and r.audit_status == '待审核') or has_perm('predict:feedback') %}
+            <details>
+              <summary style="cursor:pointer;color:#2f6feb;font-size:12.5px">处理</summary>
+              {% if has_perm('predict:audit') and r.audit_status == '待审核' %}
+              <form method="post" action="{{ url_for('predict.audit') }}"
+                    style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+                <input type="hidden" name="pred_id" value="{{ r.pred_id }}">
+                <select name="status" style="height:28px;font-size:12px">
+                  <option value="已通过">已通过</option>
+                  <option value="已驳回">已驳回</option>
+                </select>
+                <input type="text" name="remark" placeholder="审核意见" style="height:28px;font-size:12px">
+                <button class="btn sm" type="submit">提交审核</button>
+              </form>
+              {% endif %}
+              {% if has_perm('predict:feedback') %}
+              <form method="post" action="{{ url_for('predict.feedback') }}"
+                    style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+                <input type="hidden" name="pred_id" value="{{ r.pred_id }}">
+                <input type="text" name="content" required placeholder="反馈意见" style="height:28px;font-size:12px">
+                <select name="rating" style="height:28px;font-size:12px">
+                  {% for i in [5,4,3,2,1] %}<option value="{{ i }}">{{ i }} 分</option>{% endfor %}
+                </select>
+                <button class="btn ghost sm" type="submit">提交反馈</button>
+              </form>
+              {% endif %}
+            </details>
+            {% else %}
+            <span class="muted" style="font-size:12px">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="empty">没有符合条件的预测记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "common/pager.html" %}
+</div>
+{% endblock %}

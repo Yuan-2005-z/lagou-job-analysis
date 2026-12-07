@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}岗位详情 · {{ app_name }}{% endblock %}
+{% block crumb %}岗位详情{% endblock %}
+{% block crumb_sub %}{{ row.position_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd">
+    <h3>{{ row.position_name }}</h3>
+    <div class="tag-list">
+      {% if row.data_status == '正常' %}<span class="badge ok">数据正常</span>
+      {% elif row.data_status == '已修正' %}<span class="badge info">已修正</span>
+      {% elif row.data_status == '待修正' %}<span class="badge warn">待修正</span>
+      {% else %}<span class="badge err">{{ row.data_status }}</span>{% endif %}
+      {% if row.quality_flag %}<span class="badge gray">{{ row.quality_flag }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="card-bd">
+    <div class="grid-2">
+      <table class="tb">
+        <tbody>
+          <tr><th style="width:120px">岗位 ID</th><td class="num">{{ row.position_id }}</td></tr>
+          <tr><th>公司</th><td>{{ row.company_name }}</td></tr>
+          <tr><th>城市 / 区县</th><td>{{ row.city }} {{ row.district or '' }}</td></tr>
+          <tr><th>薪资原文</th><td>{{ row.salary_text }}</td></tr>
+          <tr><th>薪资区间</th><td>{{ row.salary_min or '-' }}k ~ {{ row.salary_max or '-' }}k</td></tr>
+          <tr><th>平均月薪</th><td><b>{{ row.salary_avg or '-' }}k</b></td></tr>
+          <tr><th>经验 / 学历</th><td>{{ row.work_year }} / {{ row.edu_level }}</td></tr>
+        </tbody>
+      </table>
+      <table class="tb">
+        <tbody>
+          <tr><th style="width:120px">岗位大类</th><td>{{ row.big_category or '-' }}</td></tr>
+          <tr><th>岗位子类</th><td>{{ row.category or '-' }}</td></tr>
+          <tr><th>公司规模</th><td>{{ row.company_size }}</td></tr>
+          <tr><th>行业领域</th><td>{{ row.industry }}</td></tr>
+          <tr><th>融资阶段</th><td>{{ row.finance_stage }}</td></tr>
+          <tr><th>工作性质</th><td>{{ row.job_nature }}</td></tr>
+          <tr><th>发布时间</th><td class="num">{{ row.publish_time }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><h3>岗位描述 <span class="sub">已去除 HTML 标签</span></h3></div>
+  <div class="card-bd">
+    <pre class="code" style="white-space:pre-wrap;line-height:1.8">{{ row.detail_clean }}</pre>
+  </div>
+</div>
+
+<div style="margin-bottom:30px">
+  <a class="btn ghost" href="{{ url_for('data.job_list') }}">返回列表</a>
+</div>
+{% endblock %}

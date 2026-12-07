@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}分析结果详情 · {{ app_name }}{% endblock %}
+{% block crumb %}分析结果详情{% endblock %}
+{% block crumb_sub %}#{{ row.result_id }} {{ row.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd">
+    <h3>{{ row.title }}</h3>
+    <div class="tag-list">
+      {% if row.audit_status == '待审核' %}<span class="badge warn">待审核</span>
+      {% elif row.audit_status == '已通过' %}<span class="badge ok">已通过</span>
+      {% else %}<span class="badge err">已驳回</span>{% endif %}
+    </div>
+  </div>
+  <div class="card-bd">
+    <table class="tb" style="margin-bottom:14px">
+      <tbody>
+        <tr><th style="width:120px">分析维度</th><td>{{ dims.get(row.dim_field, row.dim_field) }}</td>
+            <th style="width:120px">统计指标</th><td>{{ metrics.get(row.metric, row.metric) }}</td></tr>
+        <tr><th>筛选条件</th><td colspan="3" class="muted">{{ row.filters if row.filters and row.filters != '{}' else '全量数据' }}</td></tr>
+        <tr><th>提交人</th><td>{{ row.username or '-' }}</td>
+            <th>提交时间</th><td class="num">{{ row.created_at }}</td></tr>
+        <tr><th>审核人</th><td>{{ row.auditor_name or '-' }}</td>
+            <th>审核时间</th><td class="num">{{ row.audit_time or '-' }}</td></tr>
+        <tr><th>审核意见</th><td colspan="3">{{ row.audit_remark or '无' }}</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:0;line-height:1.8">{{ row.summary }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><h3>结果明细</h3></div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr><th style="width:60px">排名</th><th>维度值</th><th class="num">岗位数量</th>
+            <th class="num">占比</th><th class="num">平均月薪(k)</th><th class="num">中位数(k)</th></tr>
+      </thead>
+      <tbody>
+        {% for p in payload %}
+        <tr>
+          <td class="num muted">{{ loop.index }}</td>
+          <td><b>{{ p.dim }}</b></td>
+          <td class="num">{{ p.count }}</td>
+          <td class="num">{{ p.pct }}%</td>
+          <td class="num">{{ p.avg if p.avg is not none else '-' }}</td>
+          <td class="num">{{ p.median }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">无明细数据</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-hd"><h3>结果审核</h3></div>
+    <div class="card-bd">
+      {% if has_perm('analysis:audit') %}
+        {% if row.audit_status == '待审核' %}
+        <form method="post" action="{{ url_for('analysis.audit') }}">
+          <input type="hidden" name="result_id" value="{{ row.result_id }}">
+          <div class="field" style="margin-bottom:12px">
+            <label>审核结论</label>
+            <select name="status" style="width:180px">
+              <option value="已通过">已通过</option>
+              <option value="已驳回">已驳回</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label>审核意见</label>
+            <textarea name="remark" rows="3" placeholder="填写通过理由或驳回原因" style="width:100%"></textarea>
+          </div>
+          <button class="btn" type="submit">提交审核</button>
+        </form>
+        {% else %}
+        <p class="hint" style="margin:0">该结果已于 {{ row.audit_time }} 完成审核，结论：{{ row.audit_status }}。</p>
+        {% endif %}
+      {% else %}
+        <p class="hint" style="margin:0">当前角色没有审核权限，仅可查看结果。</p>
+      {% endif %}
+
+      {% if has_perm('report:export') %}
+      <form method="post" action="{{ url_for('report.do_export') }}" style="margin-top:16px">
+        <input type="hidden" name="kind" value="analysis">
+        <input type="hidden" name="result_id" value="{{ row.result_id }}">
+        <button class="btn ghost sm" type="submit">导出该结果 CSV</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><h3>结果反馈 <span class="sub">{{ fbs|length }} 条</span></h3></div>
+    <div class="card-bd">
+      {% if has_perm('analysis:feedback') %}
+      <form method="post" action="{{ url_for('analysis.feedback') }}" style="margin-bottom:14px">
+        <input type="hidden" name="result_id" value="{{ row.result_id }}">
+        <div class="field" style="margin-bottom:10px">
+          <textarea name="content" rows="2" required placeholder="对该分析结论的意见或补充说明" style="width:100%"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select name="rating" style="width:110px;height:30px">
+            {% for i in [5,4,3,2,1] %}<option value="{{ i }}">{{ i }} 分</option>{% endfor %}
+          </select>
+          <button class="btn sm" type="submit">提交反馈</button>
+        </div>
+      </form>
+      {% endif %}
+
+      {% for fb in fbs %}
+      <div style="border-top:1px solid #f1f4f8;padding:9px 0">
+        <div style="font-size:12px;color:#8b94a6">
+          {{ fb.real_name or fb.username or '匿名' }} · {{ fb.rating }} 分 · {{ fb.created_at }}
+        </div>
+        <div style="margin-top:3px">{{ fb.content }}</div>
+      </div>
+      {% else %}
+      <p class="hint" style="margin:0">暂无反馈</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div style="margin-bottom:30px">
+  <a class="btn ghost" href="{{ url_for('analysis.results') }}">返回结果列表</a>
+</div>
+{% endblock %}

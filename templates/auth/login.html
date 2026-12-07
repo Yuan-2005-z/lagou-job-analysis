@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 岗位需求分析与薪资预测系统</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-body">
+
+<div class="auth-shell">
+
+  <!-- ============ 左：品牌与数据 ============ -->
+  <section class="brand-pane">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="brand-inner">
+      <div class="brand-logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 20V10"></path>
+            <path d="M10 20V4"></path>
+            <path d="M16 20v-7"></path>
+            <path d="M22 20H2"></path>
+          </svg>
+        </div>
+        <div class="brand-name">L A G O U · A N A L Y T I C S</div>
+      </div>
+
+      <h1 class="brand-title">岗位需求分析<br>与薪资预测系统</h1>
+      <p class="brand-desc">
+        把 2 万条互联网招聘岗位数据，沉淀成可复用的分析口径与可审核的预测结论。
+      </p>
+
+      <div class="metric-row">
+        <div class="metric">
+          <div class="metric-num">14,736</div>
+          <div class="metric-label">标准岗位数据</div>
+        </div>
+        <div class="metric">
+          <div class="metric-num">179</div>
+          <div class="metric-label">覆盖城市</div>
+        </div>
+        <div class="metric">
+          <div class="metric-num">21.2<span>k</span></div>
+          <div class="metric-label">平均月薪</div>
+        </div>
+      </div>
+
+      <div class="brand-tags">
+        <span class="tag">CSV 批量导入</span>
+        <span class="tag">5 条清洗规则</span>
+        <span class="tag">9 维度分组分析</span>
+        <span class="tag">随机森林 R² 0.61</span>
+        <span class="tag">RBAC 权限</span>
+      </div>
+
+      <div class="spark">
+        <svg viewBox="0 0 460 78" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity=".34"></stop>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>
+            </linearGradient>
+            <linearGradient id="sparkLine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#60a5fa"></stop>
+              <stop offset="60%" stop-color="#22d3ee"></stop>
+              <stop offset="100%" stop-color="#5eead4"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M0,58 L46,26 L92,36 L138,44 L184,30 L230,52 L276,58 L322,50 L368,62 L414,58 L460,66 L460,78 L0,78 Z"
+                fill="url(#sparkFill)"></path>
+          <path d="M0,58 L46,26 L92,36 L138,44 L184,30 L230,52 L276,58 L322,50 L368,62 L414,58 L460,66"
+                fill="none" stroke="url(#sparkLine)" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="184" cy="30" r="3.4" fill="#5eead4"></circle>
+        </svg>
+        <div class="spark-cap">城市岗位需求分布 · 前 11 名</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 右：登录表单 ============ -->
+  <section class="form-pane">
+    <div class="form-box">
+      <div class="form-head">
+        <h1>欢迎回来</h1>
+        <p>请登录后继续使用系统</p>
+      </div>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}
+          <div class="flash {{ 'ok' if cat == 'ok' else 'error' }}">{{ m }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post">
+        <div class="fld">
+          <label for="username">用户名</label>
+          <div class="input-wrap">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+            </svg>
+            <input type="text" id="username" name="username" value="{{ username }}" required autofocus
+                   autocomplete="username" placeholder="请输入用户名">
+          </div>
+        </div>
+
+        <div class="fld">
+          <label for="password">密码</label>
+          <div class="input-wrap">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+              <rect x="4" y="10.5" width="16" height="10" rx="2.2"></rect>
+              <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path>
+            </svg>
+            <input type="password" id="password" name="password" required
+                   autocomplete="current-password" placeholder="请输入密码">
+            <button type="button" class="eye-btn" id="eyeBtn" aria-label="显示密码">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+                <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path>
+                <circle cx="12" cy="12" r="2.8"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="submit-btn" type="submit">登 录</button>
+      </form>
+
+      <div class="form-foot">
+        还没有账号？<a href="{{ url_for('auth.register') }}">立即注册</a>
+      </div>
+
+      <div class="demo-box">
+        <div class="demo-title">演 示 账 号 <span class="demo-hint">点击任意一行自动填入</span></div>
+        <button type="button" class="demo-line" data-user="admin" data-pass="Admin@123">
+          <span class="role-dot dot-admin"></span>
+          <b>admin / Admin@123</b>
+          <span class="demo-role">管理员 · 全部权限</span>
+          <svg class="demo-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+            <path d="M9 6l6 6-6 6"></path>
+          </svg>
+        </button>
+        <button type="button" class="demo-line" data-user="user" data-pass="User@123">
+          <span class="role-dot dot-user"></span>
+          <b>user / User@123</b>
+          <span class="demo-role">普通用户 · 导入分析预测</span>
+          <svg class="demo-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+            <path d="M9 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // 密码显示切换
+  (function () {
+    var btn = document.getElementById('eyeBtn');
+    var pwd = document.getElementById('password');
+    if (!btn || !pwd) return;
+    btn.addEventListener('click', function () {
+      var show = pwd.type === 'password';
+      pwd.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+      btn.style.opacity = show ? '.85' : '1';
+    });
+  })();
+
+  // 演示账号点击自动填充
+  (function () {
+    var userEl = document.getElementById('username');
+    var passEl = document.getElementById('password');
+    var rows = document.querySelectorAll('.demo-line[data-user]');
+    if (!userEl || !passEl || !rows.length) return;
+
+    function flash(el) {
+      var wrap = el.closest('.input-wrap');
+      if (!wrap) return;
+      wrap.classList.remove('filled');
+      void wrap.offsetWidth;          // 强制重排以重启动画
+      wrap.classList.add('filled');
+      setTimeout(function () { wrap.classList.remove('filled'); }, 700);
+    }
+
+    Array.prototype.forEach.call(rows, function (row) {
+      row.addEventListener('click', function () {
+        userEl.value = row.getAttribute('data-user');
+        passEl.value = row.getAttribute('data-pass');
+        flash(userEl);
+        flash(passEl);
+        passEl.focus();
+      });
+    });
+  })();
+</script>
+</body>
+</html>

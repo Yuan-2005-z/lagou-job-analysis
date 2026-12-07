@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h1>岗位需求分析与<br>薪资预测系统</h1>
+      <span>LAGOU DATA PLATFORM</span>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="g-title">工作台</div>
+        <a href="{{ url_for('auth.dashboard') }}" class="{{ 'active' if request.path == '/' }}">
+          <i class="dot"></i>系统概览
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="g-title">用户信息管理</div>
+        <a href="{{ url_for('user.profile') }}" class="{{ 'active' if request.path == '/user/profile' }}">
+          <i class="dot"></i>个人中心
+        </a>
+      </div>
+
+      {% if has_perm('data:query') or has_perm('data:import') %}
+      <div class="nav-group">
+        <div class="g-title">招聘数据管理</div>
+        {% if has_perm('data:import') %}
+        <a href="{{ url_for('data.import_page') }}" class="{{ 'active' if request.path.startswith('/data/import') }}">
+          <i class="dot"></i>岗位数据导入
+        </a>
+        {% endif %}
+        {% if has_perm('data:query') %}
+        <a href="{{ url_for('data.job_list') }}" class="{{ 'active' if request.path.startswith('/data/list') or request.path.startswith('/data/detail') }}">
+          <i class="dot"></i>岗位信息查询
+        </a>
+        {% endif %}
+        {% if has_perm('data:clean') %}
+        <a href="{{ url_for('data.clean_page') }}" class="{{ 'active' if request.path.startswith('/data/clean') }}">
+          <i class="dot"></i>数据清洗校验
+        </a>
+        {% endif %}
+        {% if has_perm('data:fix') %}
+        <a href="{{ url_for('data.abnormal_list') }}" class="{{ 'active' if request.path.startswith('/data/abnormal') }}">
+          <i class="dot"></i>异常数据修正
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if has_perm('analysis:filter') or has_perm('analysis:rule') %}
+      <div class="nav-group">
+        <div class="g-title">岗位需求分析</div>
+        {% if has_perm('analysis:rule') %}
+        <a href="{{ url_for('analysis.rules') }}" class="{{ 'active' if request.path.startswith('/analysis/rules') or request.path.startswith('/analysis/run/') }}">
+          <i class="dot"></i>分析规则设置
+        </a>
+        {% endif %}
+        {% if has_perm('analysis:filter') %}
+        <a href="{{ url_for('analysis.filter_page') }}" class="{{ 'active' if request.path.startswith('/analysis/filter') }}">
+          <i class="dot"></i>岗位特征筛选
+        </a>
+        <a href="{{ url_for('analysis.results') }}" class="{{ 'active' if request.path.startswith('/analysis/result') }}">
+          <i class="dot"></i>分析结果记录
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if has_perm('predict:run') or has_perm('predict:model') %}
+      <div class="nav-group">
+        <div class="g-title">薪资预测</div>
+        {% if has_perm('predict:model') %}
+        <a href="{{ url_for('predict.models') }}" class="{{ 'active' if request.path.startswith('/predict/model') or request.path.startswith('/predict/train') or request.path.startswith('/predict/importance') }}">
+          <i class="dot"></i>预测模型设置
+        </a>
+        {% endif %}
+        {% if has_perm('predict:run') %}
+        <a href="{{ url_for('predict.run') }}" class="{{ 'active' if request.path == '/predict/run' }}">
+          <i class="dot"></i>薪资水平预测
+        </a>
+        <a href="{{ url_for('predict.records') }}" class="{{ 'active' if request.path.startswith('/predict/records') }}">
+          <i class="dot"></i>{{ '预测结果审核' if has_perm('predict:audit') else '预测记录' }}
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if has_perm('perm:user') or has_perm('perm:role') %}
+      <div class="nav-group">
+        <div class="g-title">系统权限管理</div>
+        {% if has_perm('perm:user') %}
+        <a href="{{ url_for('user.user_list') }}" class="{{ 'active' if request.path.startswith('/user/list') }}">
+          <i class="dot"></i>用户权限管理
+        </a>
+        {% endif %}
+        {% if has_perm('perm:role') %}
+        <a href="{{ url_for('user.role_list') }}" class="{{ 'active' if request.path.startswith('/user/roles') }}">
+          <i class="dot"></i>角色权限分配
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if has_perm('report:trend') or has_perm('log:view') %}
+      <div class="nav-group">
+        <div class="g-title">统计报表与日志管理</div>
+        {% if has_perm('report:trend') %}
+        <a href="{{ url_for('report.trend') }}" class="{{ 'active' if request.path.startswith('/report/trend') }}">
+          <i class="dot"></i>招聘趋势统计分析
+        </a>
+        {% endif %}
+        {% if has_perm('log:view') %}
+        <a href="{{ url_for('report.logs') }}" class="{{ 'active' if request.path.startswith('/report/log') }}">
+          <i class="dot"></i>系统操作日志
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">
+        {% block crumb %}系统概览{% endblock %}
+        <small>{% block crumb_sub %}{% endblock %}</small>
+      </div>
+      <div class="uinfo">
+        <span class="who"><b>{{ user.real_name or user.username }}</b> · {{ user.role_name }}</span>
+        <a href="{{ url_for('user.profile') }}">个人中心</a>
+        <a href="{{ url_for('auth.logout') }}">退出</a>
+      </div>
+    </header>
+
+    <div class="content">
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}
+          <div class="flash {{ 'ok' if cat == 'ok' else 'error' }}">{{ m }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

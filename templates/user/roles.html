@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}角色权限分配 · {{ app_name }}{% endblock %}
+{% block crumb %}角色权限分配{% endblock %}
+{% block crumb_sub %}按功能模块分配权限点{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-bd">
+    <p class="hint" style="margin:0">
+      权限点与功能层次图的二级功能一一对应。勾选后该角色的用户即可访问对应菜单与操作；
+      超级管理员（admin）固定拥有全部权限，不参与分配。
+    </p>
+  </div>
+</div>
+
+<div class="grid-2">
+  {% for r in roles %}
+  <div class="card">
+    <div class="card-hd">
+      <h3>{{ r.role_name }} <span class="sub">{{ r.role_code }}</span></h3>
+      {% if r.role_code == 'admin' %}<span class="badge info">全部权限</span>{% endif %}
+    </div>
+    <div class="card-bd">
+      <form method="post" action="{{ url_for('user.save_role_perms') }}">
+        <input type="hidden" name="role_id" value="{{ r.role_id }}">
+        {% for mod, items in modules.items() %}
+        <div style="margin-bottom:14px">
+          <div style="font-size:12.5px;color:#5b6474;font-weight:600;margin-bottom:6px">{{ mod }}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            {% for p in items %}
+            <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;color:#1f2430">
+              <input type="checkbox" name="perm" value="{{ p.perm_code }}"
+                     {{ 'checked' if p.perm_code in assigned.get(r.role_id, []) }}
+                     {{ 'disabled' if r.role_code == 'admin' }}>
+              {{ p.perm_name }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+        {% if r.role_code != 'admin' %}
+        <button class="btn sm" type="submit">保存「{{ r.role_name }}」权限</button>
+        {% else %}
+        <p class="hint" style="margin:0">该角色权限不可修改</p>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}岗位数据导入 · {{ app_name }}{% endblock %}
+{% block crumb %}岗位数据导入{% endblock %}
+{% block crumb_sub %}CSV 文件上传与批次管理{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-hd"><h3>上传数据集</h3></div>
+    <div class="card-bd">
+      <form method="post" enctype="multipart/form-data">
+        <div class="field" style="margin-bottom:14px">
+          <label>选择 CSV 文件 <span class="req">*</span></label>
+          <input type="file" name="file" accept=".csv" required
+                 style="height:auto;padding:8px;border:1px dashed #d5dae5;border-radius:6px;background:#fafbfe;width:100%">
+        </div>
+        <button class="btn" type="submit">上传并导入</button>
+      </form>
+      <p class="hint" style="margin-top:14px">
+        导入分两步：原始数据整行写入 job_raw 留档，随后执行清洗管线写入标准表 job_info。
+        以 positionId 作为业务主键去重，重复记录自动跳过。
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><h3>文件格式要求</h3></div>
+    <div class="card-bd">
+      <p class="hint" style="margin:0 0 10px">编码 UTF-8（可带 BOM），首行为表头，必须包含以下列：</p>
+      <table class="tb">
+        <thead><tr><th>列名</th><th>含义</th><th>是否必需</th></tr></thead>
+        <tbody>
+          <tr><td>positionId</td><td>岗位唯一标识</td><td><span class="badge err">必需</span></td></tr>
+          <tr><td>positionName</td><td>岗位名称</td><td><span class="badge err">必需</span></td></tr>
+          <tr><td>city</td><td>工作城市</td><td><span class="badge err">必需</span></td></tr>
+          <tr><td>salary</td><td>薪资范围文本</td><td><span class="badge err">必需</span></td></tr>
+          <tr><td>workYear</td><td>工作经验要求</td><td><span class="badge err">必需</span></td></tr>
+          <tr><td>education</td><td>学历要求</td><td><span class="badge err">必需</span></td></tr>
+          <tr><td colspan="3" class="muted">其余列（公司、行业、融资、岗位描述等）可选，缺失时填充默认值</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><h3>导入批次记录 <span class="sub">最近 20 次</span></h3></div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr>
+          <th>批次号</th><th>文件名</th><th class="num">总行数</th>
+          <th class="num">入库</th><th class="num">异常</th><th>状态</th><th>操作人</th><th>时间</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in batches %}
+        <tr>
+          <td class="num">{{ b.batch_no }}</td>
+          <td>{{ b.file_name }}</td>
+          <td class="num">{{ b.total_rows }}</td>
+          <td class="num">{{ b.success_rows }}</td>
+          <td class="num">{{ b.fail_rows }}</td>
+          <td>
+            {% if b.status == '已完成' %}<span class="badge ok">已完成</span>
+            {% elif b.status == '失败' %}<span class="badge err">失败</span>
+            {% else %}<span class="badge warn">{{ b.status }}</span>{% endif %}
+          </td>
+          <td class="muted">{{ b.username or '-' }}</td>
+          <td class="muted num">{{ b.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">还没有导入记录，请上传 CSV 文件</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

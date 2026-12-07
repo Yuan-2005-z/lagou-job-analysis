@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}异常数据修正 · {{ app_name }}{% endblock %}
+{% block crumb %}异常数据修正{% endblock %}
+{% block crumb_sub %}直接改单元格，点保存即生效{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd">
+    <h3>待处理数据
+      <span class="sub">待修正 {{ counts.get('待修正', 0) }} 条 · 异常 {{ counts.get('异常', 0) }} 条 · 已修正 {{ counts.get('已修正', 0) }} 条</span>
+    </h3>
+    <div class="tag-list">
+      {% for s in ['待修正','已修正','正常'] %}
+      <a class="btn {{ 'ghost' if s != status }} sm" href="{{ url_for('data.abnormal_list', status=s) }}">{{ s }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr>
+          <th style="width:96px">岗位 ID</th><th>岗位名称</th><th style="width:70px">城市</th>
+          <th style="width:92px">薪资原文</th><th style="width:92px">当前均值</th>
+          <th style="width:110px">问题</th><th style="width:250px">在此修改</th><th style="width:76px">状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        {% set flag = r.quality_flag or '' %}
+        <tr>
+          <td class="num muted">{{ r.position_id }}</td>
+          <td>{{ r.position_name }}</td>
+          <td>{{ r.city }}</td>
+          <td class="num">{{ r.salary_text }}</td>
+          <td class="num">{{ r.salary_avg or '-' }}</td>
+          <td><span class="badge warn">{{ flag or '无' }}</span></td>
+          <td>
+            {% if '薪资' in flag %}
+            <form method="post" action="{{ url_for('data.fix') }}" class="inline-form">
+              <input type="hidden" name="job_id" value="{{ r.job_id }}">
+              <input type="number" name="salary_min" value="{{ r.salary_min or '' }}" step="0.5" min="0"
+                     placeholder="下限" required>
+              <span class="sep">~</span>
+              <input type="number" name="salary_max" value="{{ r.salary_max or '' }}" step="0.5" min="0"
+                     placeholder="上限" required>
+              <button class="btn sm" type="submit">保存</button>
+            </form>
+            {% elif '行业' in flag %}
+            <form method="post" action="{{ url_for('data.fix') }}" class="inline-form">
+              <input type="hidden" name="job_id" value="{{ r.job_id }}">
+              <input type="text" name="industry" value="" placeholder="填写行业" required style="width:150px">
+              <button class="btn sm" type="submit">保存</button>
+            </form>
+            {% else %}
+            <span class="muted" style="font-size:12px">非关键字段，可不处理</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.data_status == '待修正' %}<span class="badge warn">待修正</span>
+            {% elif r.data_status == '已修正' %}<span class="badge info">已修正</span>
+            {% elif r.data_status == '异常' %}<span class="badge err">异常</span>
+            {% else %}<span class="badge ok">正常</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">该状态下没有记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "common/pager.html" %}
+</div>
+
+<div class="card">
+  <div class="card-bd">
+    <p class="hint" style="margin:0">
+      薪资类问题：填入下限和上限（单位 k），保存后自动重算均值。<br>
+      行业缺失：直接补填行业名称，保存后标记清除。<br>
+      两类问题都清干净后状态变为「已修正」，全部修改动作都会记进操作日志。
+    </p>
+  </div>
+</div>
+{% endblock %}

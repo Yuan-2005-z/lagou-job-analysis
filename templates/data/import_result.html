@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}导入结果 · {{ app_name }}{% endblock %}
+{% block crumb %}岗位数据导入{% endblock %}
+{% block crumb_sub %}批次 {{ stats.batch_no }}{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="k">文件总行数</div><div class="v">{{ stats.total }}</div></div>
+  <div class="stat"><div class="k">本次解析记录</div><div class="v">{{ stats.inserted }}</div></div>
+  <div class="stat"><div class="k">重复记录</div><div class="v">{{ stats.duplicated }}</div></div>
+  <div class="stat"><div class="k">薪资无法解析</div><div class="v">{{ stats.invalid }}</div></div>
+  <div class="stat"><div class="k">存在质量问题</div><div class="v">{{ stats.cleaned }}</div></div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><h3>执行结果</h3></div>
+  <div class="card-bd">
+    <p style="margin:0 0 12px">{{ msg }}</p>
+    <table class="tb">
+      <tbody>
+        <tr><th style="width:180px">批次号</th><td class="num">{{ stats.batch_no }}</td></tr>
+        <tr><th>解析入库记录</th><td>{{ stats.inserted }} 条</td></tr>
+        <tr><th>重复跳过</th><td>{{ stats.duplicated }} 条（positionId 已存在）</td></tr>
+        <tr><th>薪资解析成功</th><td>{{ stats.salary_fixed }} 条</td></tr>
+        <tr><th>异常标记</th><td>{{ stats.invalid }} 条</td></tr>
+        <tr><th>IQR 正常区间</th><td>{{ stats.fence[0] }}k ~ {{ stats.fence[1] }}k</td></tr>
+        <tr><th>当前标准表总量</th><td>{{ stats.total_in_db }} 条</td></tr>
+      </tbody>
+    </table>
+    <div class="tag-list" style="margin-top:16px">
+      <a class="btn" href="{{ url_for('data.job_list') }}">查看岗位数据</a>
+      <a class="btn ghost" href="{{ url_for('data.clean_page') }}">进入清洗校验</a>
+      <a class="btn ghost" href="{{ url_for('data.import_page') }}">继续导入</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

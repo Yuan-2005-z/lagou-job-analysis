@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}预测模型设置 · {{ app_name }}{% endblock %}
+{% block crumb %}预测模型设置{% endblock %}
+{% block crumb_sub %}选算法 → 训练 → 得到模型{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd">
+    <h3>训练模型</h3>
+    <span class="sub">训练样本取自标准岗位表中薪资有效的记录</span>
+  </div>
+  <div class="card-bd">
+    <form method="post" action="{{ url_for('predict.train') }}">
+      <div class="form-row">
+        <div class="field">
+          <label>模型名称</label>
+          <input type="text" name="model_name" required style="width:240px"
+                 value="薪资预测模型_{{ rows|length + 1 }}">
+        </div>
+        <div class="field">
+          <label>算法</label>
+          <select name="algo" style="width:200px">
+            {% for k, v in algos.items() %}<option value="{{ k }}">{{ v.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <button class="btn" type="submit">开始训练</button>
+        <span class="hint">2 万条样本约 3~8 秒</span>
+      </div>
+
+      <details class="adv">
+        <summary>高级选项（不调整时使用默认值）</summary>
+        <div class="adv-body">
+          <div class="form-row" style="margin-bottom:12px">
+            <div class="field">
+              <label>训练集比例</label>
+              <input type="number" name="train_ratio" value="0.8" step="0.05" min="0.5" max="0.95" style="width:100px">
+            </div>
+            <div class="field">
+              <label>n_estimators（树数量）</label>
+              <input type="number" name="p_n_estimators" placeholder="默认 300" style="width:120px">
+            </div>
+            <div class="field">
+              <label>max_depth（最大深度）</label>
+              <input type="number" name="p_max_depth" placeholder="默认 24" style="width:120px">
+            </div>
+            <div class="field">
+              <label>learning_rate（提升树）</label>
+              <input type="number" name="p_learning_rate" step="0.01" placeholder="默认 0.1" style="width:120px">
+            </div>
+            <div class="field">
+              <label>alpha（岭回归）</label>
+              <input type="number" name="p_alpha" step="0.1" placeholder="默认 1.0" style="width:110px">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>参与建模的特征</label>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;padding:6px 0">
+              {% for k, v in features.items() %}
+              <label style="display:flex;align-items:center;gap:5px;font-size:13px">
+                <input type="checkbox" name="features" value="{{ k }}" checked> {{ v }}
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </details>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><h3>模型列表 <span class="sub">共 {{ rows|length }} 个</span></h3></div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr><th style="width:46px">ID</th><th>模型名称</th><th style="width:120px">算法</th>
+            <th class="num" style="width:76px">样本数</th><th class="num" style="width:70px">R²</th>
+            <th class="num" style="width:80px">MAE(k)</th><th class="num" style="width:76px">RMSE</th>
+            <th style="width:86px">状态</th><th style="width:100px">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for m in rows %}
+        <tr>
+          <td class="num muted">{{ m.model_id }}</td>
+          <td><b>{{ m.model_name }}</b></td>
+          <td>{{ algos.get(m.algo, {}).get('label', m.algo) }}</td>
+          <td class="num">{{ m.sample_count }}</td>
+          <td class="num"><b>{{ m.r2 }}</b></td>
+          <td class="num">{{ m.mae }}</td>
+          <td class="num">{{ m.rmse }}</td>
+          <td><span class="badge ok">{{ m.status }}</span></td>
+          <td><a href="{{ url_for('predict.importance', model_id=m.model_id) }}">特征重要度</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="empty">还没有模型，先在上方训练一个</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}个人中心 · {{ app_name }}{% endblock %}
+{% block crumb %}个人中心{% endblock %}
+{% block crumb_sub %}信息修改与账号注销{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-hd"><h3>基本信息</h3></div>
+    <div class="card-bd">
+      <form method="post" action="{{ url_for('user.profile') }}">
+        <div class="field" style="margin-bottom:12px">
+          <label>用户名</label>
+          <input type="text" value="{{ u.username }}" disabled>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label>角色</label>
+          <input type="text" value="{{ u.role_name }}" disabled>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label>真实姓名</label>
+          <input type="text" name="real_name" value="{{ u.real_name or '' }}">
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label>邮箱</label>
+          <input type="email" name="email" value="{{ u.email or '' }}">
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label>手机号</label>
+          <input type="text" name="phone" value="{{ u.phone or '' }}" maxlength="11">
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label>注册时间</label>
+          <input type="text" value="{{ u.created_at }}" disabled>
+        </div>
+        <button class="btn" type="submit">保存资料</button>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-hd"><h3>修改密码 <span class="sub">不修改可留空</span></h3></div>
+      <div class="card-bd">
+        <form method="post" action="{{ url_for('user.profile') }}">
+          <div class="field" style="margin-bottom:12px">
+            <label>原密码</label>
+            <input type="password" name="old_password" autocomplete="current-password">
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label>新密码</label>
+            <input type="password" name="new_password" autocomplete="new-password">
+          </div>
+          <p class="hint" style="margin:0 0 12px">修改密码时会同时校验原密码，新密码不少于 6 位。</p>
+          <button class="btn" type="submit">修改密码</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h3>账号注销</h3></div>
+      <div class="card-bd">
+        <p class="hint" style="margin:0 0 12px">
+          注销后账号状态置为「已注销」，将立即失去登录资格，历史操作日志与业务记录保留用于审计追溯。
+        </p>
+        <form method="post" action="{{ url_for('user.cancel_account') }}"
+              onsubmit="return confirm('确认注销当前账号？注销后将无法登录。');">
+          <div class="field" style="margin-bottom:12px">
+            <label>输入登录密码确认 <span class="req">*</span></label>
+            <input type="password" name="password" required>
+          </div>
+          <button class="btn danger" type="submit">注销账号</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><h3>我的最近操作</h3></div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead><tr><th style="width:150px">时间</th><th style="width:170px">模块</th><th style="width:130px">动作</th><th>详情</th></tr></thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td class="muted num">{{ l.created_at }}</td>
+          <td>{{ l.module }}</td>
+          <td>{{ l.action }}</td>
+          <td class="muted">{{ l.detail }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">暂无操作记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

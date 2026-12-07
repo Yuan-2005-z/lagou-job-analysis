@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}用户权限管理 · {{ app_name }}{% endblock %}
+{% block crumb %}用户权限管理{% endblock %}
+{% block crumb_sub %}账号状态与角色指派{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd">
+    <h3>用户列表 <span class="sub">共 {{ total }} 个账号</span></h3>
+    <form method="get" class="form-row">
+      <div class="field">
+        <input type="search" name="kw" value="{{ kw }}" placeholder="用户名 / 姓名">
+      </div>
+      <button class="btn ghost" type="submit">搜索</button>
+    </form>
+  </div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr>
+          <th style="width:60px">ID</th><th>用户名</th><th>真实姓名</th><th>邮箱</th>
+          <th style="width:220px">角色</th><th style="width:100px">状态</th>
+          <th style="width:150px">最后登录</th><th style="width:170px">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="num muted">{{ r.user_id }}</td>
+          <td><b>{{ r.username }}</b></td>
+          <td>{{ r.real_name or '-' }}</td>
+          <td class="muted">{{ r.email or '-' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('user.assign_role') }}" style="display:flex;gap:6px">
+              <input type="hidden" name="user_id" value="{{ r.user_id }}">
+              <select name="role_id" style="height:28px;font-size:12px;flex:1">
+                {% for ro in roles %}
+                <option value="{{ ro.role_id }}" {{ 'selected' if ro.role_id == r.role_id }}>{{ ro.role_name }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn ghost sm" type="submit">保存</button>
+            </form>
+          </td>
+          <td>
+            {% if r.status == 1 %}<span class="badge ok">正常</span>
+            {% elif r.status == 0 %}<span class="badge err">已停用</span>
+            {% else %}<span class="badge gray">已注销</span>{% endif %}
+          </td>
+          <td class="muted num">{{ r.last_login_at or '-' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('user.toggle_status') }}"
+                  onsubmit="return confirm('确认变更该账号状态？')">
+              <input type="hidden" name="user_id" value="{{ r.user_id }}">
+              {% if r.status == 1 %}
+              <button class="btn ghost sm" type="submit">停用账号</button>
+              {% elif r.status == 0 %}
+              <button class="btn ghost sm" type="submit">启用账号</button>
+              {% else %}
+              <span class="muted" style="font-size:12px">不可操作</span>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">没有匹配的账号</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "common/pager.html" %}
+</div>
+
+<div class="card">
+  <div class="card-bd">
+    <p class="hint" style="margin:0">
+      说明：内置管理员账号 admin 不允许停用或变更角色，避免系统失去唯一超级管理员。
+      角色权限的细粒度配置见「角色权限分配」页面。
+    </p>
+  </div>
+</div>
+{% endblock %}

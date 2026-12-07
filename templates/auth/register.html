@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 · 岗位需求分析与薪资预测系统</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-body">
+
+<div class="auth-shell">
+
+  <!-- ============ 左：流程引导 ============ -->
+  <section class="brand-pane">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="brand-inner">
+      <div class="brand-logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 20V10"></path>
+            <path d="M10 20V4"></path>
+            <path d="M16 20v-7"></path>
+            <path d="M22 20H2"></path>
+          </svg>
+        </div>
+        <div class="brand-name">L A G O U · A N A L Y T I C S</div>
+      </div>
+
+      <h1 class="brand-title">创建账号<br>开始你的数据分析</h1>
+      <p class="brand-desc">
+        注册后默认为普通用户，拥有导入、清洗、分析、预测的完整权限，审核与管理功能由管理员承担。
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-no">1</div>
+          <div class="step-body">
+            <div class="step-title">导入岗位数据</div>
+            <div class="step-desc">上传招聘平台 CSV，按 positionId 自动去重，薪资文本统一解析为区间</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-no">2</div>
+          <div class="step-body">
+            <div class="step-title">清洗与分析</div>
+            <div class="step-desc">5 条清洗规则处理缺失与异常，按 9 个维度做分组统计，口径可存档复用</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-no">3</div>
+          <div class="step-body">
+            <div class="step-title">预测与结论</div>
+            <div class="step-desc">随机森林给出薪资预测与合理区间，结果可提交审核、可留反馈</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 右：注册表单 ============ -->
+  <section class="form-pane">
+    <div class="form-box wide">
+      <div class="form-head">
+        <h1>创建新账号</h1>
+        <p>带 <span class="req">*</span> 的为必填项，其余可稍后在个人中心补充</p>
+      </div>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}
+          <div class="flash {{ 'ok' if cat == 'ok' else 'error' }}">{{ m }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post">
+        <div class="fld">
+          <label for="reg-username">用户名 <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+            </svg>
+            <input type="text" id="reg-username" name="username" value="{{ form.get('username','') }}" required
+                   autocomplete="username" placeholder="3-20 位字母、数字或下划线">
+          </div>
+        </div>
+
+        <div class="fld-row">
+          <div class="fld">
+            <label for="reg-password">密码 <span class="req">*</span></label>
+            <div class="input-wrap plain">
+              <input type="password" id="reg-password" name="password" required
+                     autocomplete="new-password" placeholder="至少 6 位">
+            </div>
+          </div>
+          <div class="fld">
+            <label for="reg-password2">确认密码 <span class="req">*</span></label>
+            <div class="input-wrap plain">
+              <input type="password" id="reg-password2" name="password2" required
+                     autocomplete="new-password" placeholder="再次输入">
+            </div>
+          </div>
+        </div>
+
+        <div class="fld">
+          <label for="reg-name">真实姓名</label>
+          <div class="input-wrap">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round">
+              <path d="M3 20h18"></path>
+              <path d="M8 20V9l4-5 4 5v11"></path>
+              <path d="M10.5 13h3"></path>
+            </svg>
+            <input type="text" id="reg-name" name="real_name" value="{{ form.get('real_name','') }}"
+                   autocomplete="name" placeholder="用于审核记录署名">
+          </div>
+        </div>
+
+        <div class="fld-row">
+          <div class="fld">
+            <label for="reg-email">邮箱</label>
+            <div class="input-wrap plain">
+              <input type="email" id="reg-email" name="email" value="{{ form.get('email','') }}"
+                     autocomplete="email" placeholder="name@example.com">
+            </div>
+          </div>
+          <div class="fld">
+            <label for="reg-phone">手机号</label>
+            <div class="input-wrap plain">
+              <input type="text" id="reg-phone" name="phone" value="{{ form.get('phone','') }}"
+                     maxlength="11" autocomplete="tel" placeholder="11 位">
+            </div>
+          </div>
+        </div>
+
+        <button class="submit-btn" type="submit">注 册</button>
+      </form>
+
+      <div class="form-foot">
+        已有账号？<a href="{{ url_for('auth.login') }}">返回登录</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // 两次密码一致性的即时提示
+  (function () {
+    var p1 = document.getElementById('reg-password');
+    var p2 = document.getElementById('reg-password2');
+    if (!p1 || !p2) return;
+
+    function check() {
+      if (!p2.value) { p2.setCustomValidity(''); return; }
+      p2.setCustomValidity(p1.value === p2.value ? '' : '两次输入的密码不一致');
+    }
+    p1.addEventListener('input', check);
+    p2.addEventListener('input', check);
+  })();
+</script>
+</body>
+</html>

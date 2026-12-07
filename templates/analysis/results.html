@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}分析结果记录 · {{ app_name }}{% endblock %}
+{% block crumb %}分析结果记录{% endblock %}
+{% block crumb_sub %}共 {{ total }} 条结果{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd">
+    <h3>结果列表</h3>
+    <div class="tag-list">
+      <a class="btn {{ 'ghost' if status != '待审核' }} sm" href="{{ url_for('analysis.results', status='待审核') }}">待审核</a>
+      <a class="btn {{ 'ghost' if status != '已通过' }} sm" href="{{ url_for('analysis.results', status='已通过') }}">已通过</a>
+      <a class="btn {{ 'ghost' if status != '已驳回' }} sm" href="{{ url_for('analysis.results', status='已驳回') }}">已驳回</a>
+      <a class="btn {{ 'ghost' if status }} sm" href="{{ url_for('analysis.results') }}">全部</a>
+    </div>
+  </div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr><th style="width:60px">ID</th><th>结果标题</th><th style="width:110px">分析维度</th>
+            <th style="width:120px">统计指标</th><th style="width:90px">状态</th>
+            <th style="width:90px">提交人</th><th style="width:150px">提交时间</th><th style="width:120px">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="num muted">{{ r.result_id }}</td>
+          <td><b>{{ r.title }}</b></td>
+          <td>{{ dims.get(r.dim_field, r.dim_field) }}</td>
+          <td>{{ metrics.get(r.metric, r.metric) }}</td>
+          <td>
+            {% if r.audit_status == '待审核' %}<span class="badge warn">待审核</span>
+            {% elif r.audit_status == '已通过' %}<span class="badge ok">已通过</span>
+            {% else %}<span class="badge err">已驳回</span>{% endif %}
+          </td>
+          <td class="muted">{{ r.username or '-' }}</td>
+          <td class="muted num">{{ r.created_at }}</td>
+          <td><a href="{{ url_for('analysis.result_detail', result_id=r.result_id) }}">查看</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">没有符合条件的结果记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "common/pager.html" %}
+</div>
+{% endblock %}

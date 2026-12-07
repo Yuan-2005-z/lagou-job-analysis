@@ -1,0 +1,41 @@
+{% if pages > 1 %}
+<div class="pager">
+  <div class="total">共 {{ total }} 条，第 {{ page }} / {{ pages }} 页</div>
+  {% if page > 1 %}
+    {% set qs = request.args.to_dict() %}{% set _ = qs.update({'page': page - 1}) %}
+    <a href="{{ url_for(request.endpoint, **qs) }}">上一页</a>
+  {% endif %}
+
+  {% set start = [1, page - 2] | max %}
+  {% set end = [pages, start + 4] | min %}
+  {% set start = [1, end - 4] | max %}
+
+  {% if start > 1 %}
+    {% set qs = request.args.to_dict() %}{% set _ = qs.update({'page': 1}) %}
+    <a href="{{ url_for(request.endpoint, **qs) }}">1</a>
+    {% if start > 2 %}<span class="muted">…</span>{% endif %}
+  {% endif %}
+
+  {% for p in range(start, end + 1) %}
+    {% if p == page %}
+      <span class="cur">{{ p }}</span>
+    {% else %}
+      {% set qs = request.args.to_dict() %}{% set _ = qs.update({'page': p}) %}
+      <a href="{{ url_for(request.endpoint, **qs) }}">{{ p }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if end < pages %}
+    {% if end < pages - 1 %}<span class="muted">…</span>{% endif %}
+    {% set qs = request.args.to_dict() %}{% set _ = qs.update({'page': pages}) %}
+    <a href="{{ url_for(request.endpoint, **qs) }}">{{ pages }}</a>
+  {% endif %}
+
+  {% if page < pages %}
+    {% set qs = request.args.to_dict() %}{% set _ = qs.update({'page': page + 1}) %}
+    <a href="{{ url_for(request.endpoint, **qs) }}">下一页</a>
+  {% endif %}
+</div>
+{% elif total > 0 %}
+<div class="pager"><div class="total">共 {{ total }} 条</div></div>
+{% endif %}

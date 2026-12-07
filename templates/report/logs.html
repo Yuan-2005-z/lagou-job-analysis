@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}系统操作日志 · {{ app_name }}{% endblock %}
+{% block crumb %}系统操作日志{% endblock %}
+{% block crumb_sub %}共 {{ total }} 条记录{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-hd"><h3>日志查询</h3></div>
+  <div class="card-bd">
+    <form method="get" class="form-row">
+      <div class="field">
+        <label>功能模块</label>
+        <select name="module" style="width:200px">
+          <option value="">全部模块</option>
+          {% for m in modules %}<option value="{{ m }}" {{ 'selected' if m == module }}>{{ m }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>操作人</label>
+        <input type="text" name="username" value="{{ username }}" placeholder="用户名" style="width:140px">
+      </div>
+      <div class="field">
+        <label>关键词</label>
+        <input type="text" name="keyword" value="{{ keyword }}" placeholder="动作或详情" style="width:200px">
+      </div>
+      <button class="btn" type="submit">查询</button>
+      <a class="btn ghost" href="{{ url_for('report.logs') }}">重置</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-hd"><h3>日志明细</h3></div>
+  <div class="card-bd tight">
+    <table class="tb">
+      <thead>
+        <tr><th style="width:60px">ID</th><th style="width:150px">时间</th><th style="width:90px">操作人</th>
+            <th style="width:170px">功能模块</th><th style="width:140px">动作</th><th>详情</th>
+            <th style="width:120px">IP</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="num muted">{{ r.log_id }}</td>
+          <td class="muted num" style="font-size:12px">{{ r.created_at }}</td>
+          <td>{{ r.username }}</td>
+          <td>{{ r.module }}</td>
+          <td>{{ r.action }}</td>
+          <td class="muted" style="font-size:12.5px">{{ r.detail }}</td>
+          <td class="muted num" style="font-size:12px">{{ r.ip }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">没有匹配的日志记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "common/pager.html" %}
+</div>
+{% endblock %}
